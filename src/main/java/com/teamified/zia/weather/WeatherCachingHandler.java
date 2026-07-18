@@ -2,8 +2,10 @@ package com.teamified.zia.weather;
 
 import com.teamified.zia.objects.WeatherResponse;
 import lombok.Getter;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Component;
 
+@Slf4j
 @Component
 public class WeatherCachingHandler extends WeatherHandler {
     @Getter
@@ -15,13 +17,15 @@ public class WeatherCachingHandler extends WeatherHandler {
         long now = System.currentTimeMillis();
 
         if (cachedResponse != null && now - cachedAt <= 3000) {
-            System.out.println("Returning from cache");
+            log.debug("Returning weather for '{}' from cache", city);
             return cachedResponse;
         }
 
-        WeatherResponse response = next.getWeather(city);
-        cachedResponse = response;
-        cachedAt = now;
+        WeatherResponse response = delegateToNext(city);
+        if (response != null) {
+            cachedResponse = response;
+            cachedAt = now;
+        }
         return response;
     }
 }

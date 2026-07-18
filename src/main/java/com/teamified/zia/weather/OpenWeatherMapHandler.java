@@ -8,6 +8,9 @@ import org.springframework.http.HttpMethod;
 import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Component;
 import org.springframework.web.client.RestTemplate;
+import org.springframework.web.util.UriComponentsBuilder;
+
+import java.net.URI;
 
 @Component
 public class OpenWeatherMapHandler extends WeatherHandler{
@@ -21,8 +24,14 @@ public class OpenWeatherMapHandler extends WeatherHandler{
     @Override
     public WeatherResponse getWeather(String city) {
         try{
-            String url = "https://api.openweathermap.org/data/2.5/weather?q="+
-                    city+"&appid="+apiKey+"&units=metric";
+            URI url = UriComponentsBuilder
+                    .fromHttpUrl("https://api.openweathermap.org/data/2.5/weather")
+                    .queryParam("q", city)
+                    .queryParam("appid", apiKey)
+                    .queryParam("units", "metric")
+                    .encode()
+                    .build()
+                    .toUri();
             ResponseEntity<JsonNode> response = restTemplate.exchange(
                     url,
                     HttpMethod.GET,

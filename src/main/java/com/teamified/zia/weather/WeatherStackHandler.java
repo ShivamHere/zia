@@ -8,6 +8,9 @@ import org.springframework.http.HttpMethod;
 import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Component;
 import org.springframework.web.client.RestTemplate;
+import org.springframework.web.util.UriComponentsBuilder;
+
+import java.net.URI;
 
 @Component
 public class WeatherStackHandler extends WeatherHandler {
@@ -22,8 +25,13 @@ public class WeatherStackHandler extends WeatherHandler {
     public WeatherResponse getWeather(String city) {
         try {
             // Call WeatherStack API
-            String url = "http://api.weatherstack.com/current?access_key="+
-                    apiKey+"&query=" + city;
+            URI url = UriComponentsBuilder
+                    .fromHttpUrl("https://api.weatherstack.com/current")
+                    .queryParam("access_key", apiKey)
+                    .queryParam("query", city)
+                    .encode()
+                    .build()
+                    .toUri();
 
             ResponseEntity<JsonNode> response = restTemplate.exchange(
                     url,

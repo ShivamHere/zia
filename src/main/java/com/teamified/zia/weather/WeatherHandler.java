@@ -10,4 +10,8 @@ public abstract class WeatherHandler {
     }
 
     public abstract WeatherResponse getWeather(String city);
+
+    protected WeatherResponse fallback(String city) {
+        return next != null ? next.getWeather(city) : null;
+    }
 }
